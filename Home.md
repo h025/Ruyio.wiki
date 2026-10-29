@@ -11,6 +11,12 @@ Ruyio 是一个由插件组成的原生 macOS 工具箱。Ruyio 本身（下文�
 
 **运行环境**：Apple Silicon（arm64），macOS 15 / 26 / 27；界面语言为简体中文和英文。
 
+**当前版本**：0.0.x 早期预览版，从 [Releases](https://github.com/h025/Ruyio/releases) 下载，或在终端运行：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/h025/Ruyio/main/Scripts/install.sh | sh
+```
+
 ## 使用
 
 - [[安装与更新]]
