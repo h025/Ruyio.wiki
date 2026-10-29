@@ -82,7 +82,7 @@ return .failed(RuyioError(.actionFailed, diagnostic: "…"))
 | `writeFiles(_:operation:)` | `files.write` | 见下文；`operation` 用动作收到的 `operation`（保证重试不会重复写入），超时 120 秒 |
 | `reveal(paths:)` | `apps.open` | 在 Finder 中显示本插件通过 Ruyio 写入过的文件 |
 | `captureScreen(execution:)` | `screen.capture` | 让用户用系统界面框选截图；只能在本插件正在执行的动作中调用（传入 `perform` 收到的 `execution`），动作应标 `hasSideEffects`。用户按 Esc 时抛出 `action.cancelled`。返回 `ScreenCaptureReply`：PNG 已存入本插件存储的 `blobID`、像素宽高、`scale`（每点像素数） |
-| `pinImage(blobID:scale:)` | `windows.pin` | 把本插件存储中的图片钉在屏幕上；`scale` 为 1–4，图片不超过 16 MiB。图片在独立的沙盒进程中解码 |
+| `pinImage(blobID:scale:)` | `windows.pin` | 把本插件存储中的图片钉在屏幕上；`scale` 为 1–4，图片不超过 16 MiB。图片在独立的沙盒进程中解码。钉的是刚用 `captureScreen` 截的图时，出现在截图的原位置，否则在鼠标附近 |
 | `toggleHiddenFiles()` | `apps.open` | 目前只提示用户用 ⇧⌘. 切换 |
 
 在 `migration`、`health` 模式下所有能力都不可用。
