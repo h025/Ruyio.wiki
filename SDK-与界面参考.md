@@ -177,7 +177,7 @@ ViewDocument(viewID: "history", revision: n, title: "标题", root: node)
 | `.text(TextSpec)` | 文字，样式 `title`、`headline`、`body`、`secondary`、`caption`、`monospaced` |
 | `.markdown(String)` | 行内 Markdown（链接不可点击） |
 | `.code(String)` | 等宽代码文字 |
-| `.json(String)` | JSON 文本，由 Ruyio 缩进并着色，保留键顺序；被截断的 JSON 也能显示 |
+| `.json(String)` | JSON 文本，由 Ruyio 显示成可折叠的层级视图并着色，保留键顺序，自带查找（⌘F）、拷贝值 / 路径；被截断的 JSON 也能显示，不是 JSON 的文本按缩进文本显示 |
 | `.image(ImageSpec)` | 本插件存储中的图片（`blobID`，≤8 MiB；PNG/JPEG/TIFF/HEIC），需提供 `accessibilityLabel` |
 | `.keyValue([KeyValueRow])` | 键值对列表 |
 | `.form(FormSpec)` | 表单，见下文 |
