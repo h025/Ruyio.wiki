@@ -192,7 +192,9 @@ ViewDocument(viewID: "history", revision: n, title: "标题", root: node)
 
 - `ListItem`：`id`、`title`、`subtitle`、`detail`、`symbol`、`thumbnailBlobID`、`isDisabled`、`isFavorite`、`accessibilityLabel`、`actions`
 - `ItemAction`：`id`、`title`、`shortcut`、`symbol`、`isDestructive`、`isDefault`。快捷键与清单格式相同，如 `"return"`、`"option+return"`、`"command+d"`、`"command+delete"`；除 `return` 外必须带修饰键。默认操作（`isDefault`）也响应双击
+  - `id` 以 `host.` 开头的操作由 Ruyio 自己处理，不发给插件：`host.open-plugin-settings` 关闭面板并打开本插件的“插件设置…”（需要声明 `settings` 视图）；`host.open-privacy-settings` 打开“系统设置”里允许读取剪贴板的隐私页。
 - `ListSpec`：`items`、`selection`、`nextCursor`（有值时滚动到底部会发送 `loadNextPage`）、`empty`
+- 文字优先：面板里有选中的文字（预览或搜索框）时，⌘C / ⌘X / ⌘V / ⌘A 先作用于文字，没有可作用的文字时才触发同样快捷键的条目操作。
 - `CollectionSpec`：`searchText`、`searchPlaceholder`、`filters`（分段控件）、`selectedFilter`、`list`、`preview`（选中条目的预览节点）、`footerActions`、`banner`（`info`/`warning`/`critical` 横幅，可带按钮）、`undo`（撤销提示，⌘Z 触发，到 `expiresAt` 为止）
 
 ### 表单
