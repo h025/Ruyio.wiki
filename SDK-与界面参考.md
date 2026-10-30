@@ -178,7 +178,7 @@ ViewDocument(viewID: "history", revision: n, title: "标题", root: node)
 | `.markdown(String)` | 行内 Markdown（链接不可点击） |
 | `.code(String)` | 等宽代码文字 |
 | `.json(String)` | JSON 文本，由 Ruyio 显示成可折叠的层级视图并着色，保留键顺序，自带查找（⌘F）、拷贝值 / 路径；被截断的 JSON 也能显示，不是 JSON 的文本按缩进文本显示 |
-| `.image(ImageSpec)` | 本插件存储中的图片（`blobID`，≤8 MiB；PNG/JPEG/TIFF/HEIC），需提供 `accessibilityLabel` |
+| `.image(ImageSpec)` | 本插件存储中的图片（内嵌显示用 `blobID`，≤8 MiB；PNG/JPEG/TIFF/HEIC），需提供 `accessibilityLabel`；当前源码新增可选 `originalBlobID`，见下文 |
 | `.keyValue([KeyValueRow])` | 键值对列表 |
 | `.form(FormSpec)` | 表单，见下文 |
 | `.list(ListSpec)` | 列表 |
@@ -187,6 +187,40 @@ ViewDocument(viewID: "history", revision: n, title: "标题", root: node)
 | `.error(ErrorSpec)` | 错误状态 |
 | `.progress(ProgressSpec)` | 进度（`fraction` 为空时不确定进度；`cancellable` 时用户可取消，收到 `.cancel` 事件） |
 | `.loading` | 加载中 |
+
+### 放大预览与原图引用（当前源码）
+
+本节描述当前源码新增的能力，**尚未包含在已发布的 0.0.7 下载包中**。需要使用包含下列字段的新 SDK 编译；不能假定用户安装的 0.0.7 已有放大入口。
+
+在 `placement: "overlay"` 的浮动面板中，宿主为 `.json` 添加双向外箭头，为 `.image` 添加可点击的整张预览图和右上角双向外箭头。JSON 的缩进文本回退视图也保留入口。插件不需要为此声明 `ItemAction`、全局快捷键或额外权限；打开、缩放、查找和关闭由宿主处理，不产生额外的插件 `ViewEvent`。设置页或其他展示位置不保证提供此入口。
+
+```swift
+let previewNode: UINode = .image(ImageSpec(
+    blobID: thumbnailBlobID,
+    pixelWidth: 4000,
+    pixelHeight: 3000,
+    accessibilityLabel: "Screenshot",
+    originalBlobID: originalBlobID))
+```
+
+| 字段 / 路径 | 行为 |
+|---|---|
+| `blobID` | 必填，本插件存储里的预览图；内嵌显示仍只读取它，最多 8 MiB，解码长边最多 1024 像素 |
+| `originalBlobID` | 可选，本插件存储里的原图；放大时优先读取它，未提供时读取 `blobID`。不能填远程 URL 或其他插件的 blob ID |
+| `pixelWidth` / `pixelHeight` | 可选，建议提供原图像素尺寸，用于计算 100% 显示大小；宿主保持解码后的宽高比和 EXIF 方向，按当前屏幕缩放换算显示尺寸。缺失或非正数时使用解码结果尺寸 |
+| 放大图片读取 | 每次最多 16 MiB，源图最多 4000 万像素，解码长边最多 4096 像素；显示 100% 或更大倍率不表示恢复了超过此分辨率的细节。大图不写入内嵌缩略图缓存 |
+| 原图读取失败 | 若 `originalBlobID` 与 `blobID` 不同，尝试读取 `blobID`；成功时提示“原图不可用，正在显示预览图”，两者都失败则显示“无法加载图片” |
+
+`originalBlobID` 的默认值是 `nil`，旧插件未包含这个字段的 payload 仍可解码并使用 `blobID`。旧宿主会忽略未知字段，继续显示 `blobID`，因此必须保留能独立显示的预览图；新增字段本身不会让旧宿主获得放大功能。
+
+预览图和原图都需要写进持久化文档的 `blobIDs`。仅在 `ImageSpec` 中传递 ID、或打开了放大窗口，不会自动创建存储引用，也不会阻止未被文档引用的 blob 被清理。
+
+窗口行为由宿主统一提供：
+
+- 只保留一个伴随当前浮动面板的放大窗口。打开时保存 JSON 文本或 `ImageSpec` 的快照，不跟随后续 `ViewDocument` 或列表选择变化；再次点击放大入口会替换这个窗口的内容。原面板保留，原粘贴目标不变。
+- 图片默认适合窗口且不超过 100%；按钮、滑块和捏合支持 5%–400% 的手动缩放，另有“适合窗口”和“100%”，支持横纵滚动。
+- JSON 复用内嵌渲染器和现有数据截断 / 层级限制，层级视图使用独立的搜索状态，缩进文本回退视图可选择和复制文字。⌘F 聚焦层级视图的搜索框；搜索框有焦点且非空时 Esc 先清空，再按关闭；其他情况下 Esc 直接关闭。⌘W 或标题栏关闭按钮直接关闭并将焦点还给原面板。输入法正在组字时，相关按键优先交给输入法。
+- 两个窗口之间切换焦点不会关闭；焦点移到两者之外会一起关闭，宿主确认对话框或系统模态窗口期间例外。关闭源面板也会关闭放大窗口。
 
 ### 列表与集合
 
