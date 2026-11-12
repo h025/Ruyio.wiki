@@ -178,7 +178,7 @@ ViewDocument(viewID: "history", revision: n, title: "标题", root: node)
 | `.markdown(String)` | 行内 Markdown（链接不可点击） |
 | `.code(String)` | 等宽代码文字 |
 | `.json(String)` | JSON 文本，由 Ruyio 显示成可折叠的层级视图并着色，保留键顺序，自带查找（⌘F）、拷贝值 / 路径；被截断的 JSON 也能显示，不是 JSON 的文本按缩进文本显示 |
-| `.image(ImageSpec)` | 本插件存储中的图片（内嵌显示用 `blobID`，≤8 MiB；PNG/JPEG/TIFF/HEIC），需提供 `accessibilityLabel`；当前源码新增可选 `originalBlobID`，见下文 |
+| `.image(ImageSpec)` | 本插件存储中的图片（内嵌显示用 `blobID`，≤8 MiB；PNG/JPEG/TIFF/HEIC），需提供 `accessibilityLabel`；0.0.8 新增可选 `originalBlobID`，见下文 |
 | `.keyValue([KeyValueRow])` | 键值对列表 |
 | `.form(FormSpec)` | 表单，见下文 |
 | `.list(ListSpec)` | 列表 |
@@ -188,9 +188,9 @@ ViewDocument(viewID: "history", revision: n, title: "标题", root: node)
 | `.progress(ProgressSpec)` | 进度（`fraction` 为空时不确定进度；`cancellable` 时用户可取消，收到 `.cancel` 事件） |
 | `.loading` | 加载中 |
 
-### 放大预览与原图引用（当前源码）
+### 放大预览与原图引用（0.0.8 起）
 
-本节描述当前源码新增的能力，**尚未包含在已发布的 0.0.7 下载包中**。需要使用包含下列字段的新 SDK 编译；不能假定用户安装的 0.0.7 已有放大入口。
+本节能力从 **Ruyio 0.0.8** 开始提供，需要使用包含下列字段的新版 SDK 编译。插件若依赖放大入口，请将 `minimumHostVersion` 设为 `0.0.8` 或更高；0.0.7 及更早版本仍仅提供内嵌显示。
 
 在 `placement: "overlay"` 的浮动面板中，宿主为 `.json` 添加双向外箭头，为 `.image` 添加可点击的整张预览图和右上角双向外箭头。JSON 的缩进文本回退视图也保留入口。插件不需要为此声明 `ItemAction`、全局快捷键或额外权限；打开、缩放、查找和关闭由宿主处理，不产生额外的插件 `ViewEvent`。设置页或其他展示位置不保证提供此入口。
 
